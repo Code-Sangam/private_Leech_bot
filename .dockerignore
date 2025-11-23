@@ -1,0 +1,13 @@
+.git
+.github
+.gitignore
+README.md
+*.md
+.env
+config.env
+downloads/
+log.txt
+*.log
+__pycache__
+*.pyc
+.DS_Store
