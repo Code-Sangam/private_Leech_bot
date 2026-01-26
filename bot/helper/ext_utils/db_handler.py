@@ -84,7 +84,7 @@ class DbManger:
                 del row["_id"]
                 rss_dict[user_id] = row
             LOGGER.info("Rss data has been imported from Database.")
-        self.__conn.close
+        self.__conn.close()
 
     async def update_deploy_config(self):
         if self.__err:
@@ -93,7 +93,7 @@ class DbManger:
         await self.__db.settings.deployConfig.replace_one(
             {"_id": bot_id}, current_config, upsert=True
         )
-        self.__conn.close
+        self.__conn.close()
 
     async def update_config(self, dict_):
         if self.__err:
@@ -101,7 +101,7 @@ class DbManger:
         await self.__db.settings.config.update_one(
             {"_id": bot_id}, {"$set": dict_}, upsert=True
         )
-        self.__conn.close
+        self.__conn.close()
 
     async def update_aria2(self, key, value):
         if self.__err:
@@ -109,7 +109,7 @@ class DbManger:
         await self.__db.settings.aria2c.update_one(
             {"_id": bot_id}, {"$set": {key: value}}, upsert=True
         )
-        self.__conn.close
+        self.__conn.close()
 
     async def update_qbittorrent(self, key, value):
         if self.__err:
@@ -117,7 +117,7 @@ class DbManger:
         await self.__db.settings.qbittorrent.update_one(
             {"_id": bot_id}, {"$set": {key: value}}, upsert=True
         )
-        self.__conn.close
+        self.__conn.close()
 
     async def update_private_file(self, path):
         if self.__err:
@@ -134,7 +134,7 @@ class DbManger:
         if path == "config.env":
             await self.update_deploy_config()
         else:
-            self.__conn.close
+            self.__conn.close()
 
     async def update_user_data(self, user_id):
         if self.__err:
@@ -145,7 +145,7 @@ class DbManger:
         if data.get("rclone"):
             del data["rclone"]
         await self.__db.users[bot_id].replace_one({"_id": user_id}, data, upsert=True)
-        self.__conn.close
+        self.__conn.close()
 
     async def update_user_doc(self, user_id, key, path=""):
         if self.__err:
@@ -158,7 +158,7 @@ class DbManger:
         await self.__db.users[bot_id].update_one(
             {"_id": user_id}, {"$set": {key: doc_bin}}, upsert=True
         )
-        self.__conn.close
+        self.__conn.close()
 
     async def get_pm_uids(self):
         if self.__err:
@@ -171,13 +171,13 @@ class DbManger:
         if not bool(await self.__db.pm_users[bot_id].find_one({"_id": user_id})):
             await self.__db.pm_users[bot_id].insert_one({"_id": user_id})
             LOGGER.info(f"New PM User Added : {user_id}")
-        self.__conn.close
+        self.__conn.close()
 
     async def rm_pm_user(self, user_id):
         if self.__err:
             return
         await self.__db.pm_users[bot_id].delete_one({"_id": user_id})
-        self.__conn.close
+        self.__conn.close()
 
     async def rss_update_all(self):
         if self.__err:
@@ -186,7 +186,7 @@ class DbManger:
             await self.__db.rss[bot_id].replace_one(
                 {"_id": user_id}, rss_dict[user_id], upsert=True
             )
-        self.__conn.close
+        self.__conn.close()
 
     async def rss_update(self, user_id):
         if self.__err:
@@ -194,13 +194,13 @@ class DbManger:
         await self.__db.rss[bot_id].replace_one(
             {"_id": user_id}, rss_dict[user_id], upsert=True
         )
-        self.__conn.close
+        self.__conn.close()
 
     async def rss_delete(self, user_id):
         if self.__err:
             return
         await self.__db.rss[bot_id].delete_one({"_id": user_id})
-        self.__conn.close
+        self.__conn.close()
 
     async def add_incomplete_task(self, cid, link, tag, msg_link, msg):
         if self.__err:
@@ -208,13 +208,13 @@ class DbManger:
         await self.__db.tasks[bot_id].insert_one(
             {"_id": link, "cid": cid, "tag": tag, "source": msg_link, "org_msg": msg}
         )
-        self.__conn.close
+        self.__conn.close()
 
     async def rm_complete_task(self, link):
         if self.__err:
             return
         await self.__db.tasks[bot_id].delete_one({"_id": link})
-        self.__conn.close
+        self.__conn.close()
 
     async def get_incomplete_tasks(self):
         notifier_dict = {}
@@ -238,14 +238,14 @@ class DbManger:
                         row["tag"]: [{row["_id"]: row["source"]}]
                     }
         await self.__db.tasks[bot_id].drop()
-        self.__conn.close
+        self.__conn.close()
         return notifier_dict  # return a dict ==> {cid: {tag: [{_id: source}, {_id, source}, ...]}}
 
     async def trunc_table(self, name):
         if self.__err:
             return
         await self.__db[name][bot_id].drop()
-        self.__conn.close
+        self.__conn.close()
 
 
 if DATABASE_URL:

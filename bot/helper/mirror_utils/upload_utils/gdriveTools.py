@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 from logging import getLogger, ERROR
 from time import time
+from json import loads as jloads
 from pickle import load as pload
 from os import makedirs, path as ospath, listdir, remove as osremove
 from io import FileIO
@@ -466,7 +467,7 @@ class GoogleDriveHelper:
                     continue
                 if err.resp.get("content-type", "").startswith("application/json"):
                     reason = (
-                        eval(err.content).get("error").get("errors")[0].get("reason")
+                        jloads(err.content).get("error").get("errors")[0].get("reason")
                     )
                     if reason not in [
                         "userRateLimitExceeded",
@@ -606,7 +607,7 @@ class GoogleDriveHelper:
             )
         except HttpError as err:
             if err.resp.get("content-type", "").startswith("application/json"):
-                reason = eval(err.content).get("error").get("errors")[0].get("reason")
+                reason = jloads(err.content).get("error").get("errors")[0].get("reason")
                 if reason not in [
                     "userRateLimitExceeded",
                     "dailyLimitExceeded",
@@ -1017,7 +1018,7 @@ class GoogleDriveHelper:
                     continue
                 if err.resp.get("content-type", "").startswith("application/json"):
                     reason = (
-                        eval(err.content).get("error").get("errors")[0].get("reason")
+                        jloads(err.content).get("error").get("errors")[0].get("reason")
                     )
                     if reason not in [
                         "downloadQuotaExceeded",
