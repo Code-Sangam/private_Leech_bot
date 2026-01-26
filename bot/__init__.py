@@ -760,8 +760,13 @@ if ospath.exists("list_drives.txt"):
     with open("list_drives.txt", "r+") as f:
         lines = f.readlines()
         for line in lines:
-            sep = 2 if line.strip().split()[-1].startswith("http") else 1
-            temp = line.strip().rsplit(maxsplit=sep)
+            line = line.strip()
+            if not line:
+                continue
+            sep = 2 if line.split()[-1].startswith("http") else 1
+            temp = line.rsplit(maxsplit=sep)
+            if len(temp) < sep + 1:
+                continue
             name = "Main Custom" if temp[0].casefold() == "Main" else temp[0]
             list_drives_dict[name] = {
                 "drive_id": temp[1],
@@ -772,8 +777,13 @@ if ospath.exists("categories.txt"):
     with open("categories.txt", "r+") as f:
         lines = f.readlines()
         for line in lines:
-            sep = 2 if line.strip().split()[-1].startswith("http") else 1
-            temp = line.strip().rsplit(maxsplit=sep)
+            line = line.strip()
+            if not line:
+                continue
+            sep = 2 if line.split()[-1].startswith("http") else 1
+            temp = line.rsplit(maxsplit=sep)
+            if len(temp) < sep + 1:
+                continue
             name = "Root Custom" if temp[0].casefold() == "Root" else temp[0]
             categories_dict[name] = {
                 "drive_id": temp[1],
@@ -784,10 +794,13 @@ if ospath.exists("buttons.txt"):
     with open("buttons.txt", "r+") as f:
         lines = f.readlines()
         for line in lines:
-            temp = line.strip().rsplit(maxsplit=1)
+            line = line.strip()
+            if not line:
+                continue
+            temp = line.rsplit(maxsplit=1)
             if len(extra_buttons.keys()) >= 20:
                 break
-            elif temp[1].startswith("http"):
+            elif len(temp) == 2 and temp[1].startswith("http"):
                 extra_buttons[temp[0]] = temp[1]
 
 if ospath.exists("shorteners.txt"):

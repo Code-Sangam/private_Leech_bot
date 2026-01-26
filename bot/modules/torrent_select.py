@@ -167,7 +167,7 @@ async def get_confirm(client, query):
 bot.add_handler(
     MessageHandler(
         select,
-        filters=regex(f"^/{BotCommands.BtSelectCommand}(_\w+)?")
+        filters=regex(rf"^/{BotCommands.BtSelectCommand}(_\w+)?")
         & CustomFilters.authorized
         & ~CustomFilters.blacklisted,
     )

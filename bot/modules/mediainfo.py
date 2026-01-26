@@ -19,6 +19,7 @@ from bot.helper.ext_utils.telegraph_helper import telegraph
 
 async def gen_mediainfo(message, link=None, media=None, mmsg=None):
     temp_send = await sendMessage(message, "<i>Generating MediaInfo...</i>")
+    des_path = None
     try:
         path = "Mediainfo/"
         if not await aiopath.isdir(path):
@@ -50,8 +51,10 @@ async def gen_mediainfo(message, link=None, media=None, mmsg=None):
     except Exception as e:
         LOGGER.error(e)
         await editMessage(temp_send, f"MediaInfo Stopped due to {str(e)}")
+        return
     finally:
-        await aioremove(des_path)
+        if des_path and await aiopath.exists(des_path):
+            await aioremove(des_path)
     link_id = (await telegraph.create_page(title="MediaInfo X", content=tc))["path"]
     await temp_send.edit(
         f"<b>MediaInfo:</b>\n\n➲ <b>Link :</b> https://graph.org/{link_id}",

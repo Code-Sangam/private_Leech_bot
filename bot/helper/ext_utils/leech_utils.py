@@ -1,4 +1,5 @@
 from hashlib import md5
+from json import loads
 from time import strftime, gmtime, time
 from re import sub as re_sub, search as re_search
 from shlex import split as ssplit
@@ -43,7 +44,7 @@ async def is_multi_streams(path):
     except Exception as e:
         LOGGER.error(f"Get Video Streams: {e}. Mostly File not found!")
         return False
-    fields = eval(result[0]).get("streams")
+    fields = loads(result[0]).get("streams")
     if fields is None:
         LOGGER.error(f"get_video_streams: {result}")
         return False
@@ -77,7 +78,7 @@ async def get_media_info(path, metadata=False):
     except Exception as e:
         LOGGER.error(f"Media Info: {e}. Mostly File not found!")
         return (0, "", "", "") if metadata else (0, None, None)
-    ffresult = eval(result[0])
+    ffresult = loads(result[0])
     fields = ffresult.get("format")
     if fields is None:
         LOGGER.error(f"Media Info Sections: {result}")
@@ -143,7 +144,7 @@ async def get_document_type(path):
     except Exception as e:
         LOGGER.error(f"Get Document Type: {e}. Mostly File not found!")
         return is_video, is_audio, is_image
-    fields = eval(result[0]).get("streams")
+    fields = loads(result[0]).get("streams")
     if fields is None:
         LOGGER.error(f"get_document_type: {result}")
         return is_video, is_audio, is_image
@@ -420,7 +421,7 @@ async def format_filename(file_, user_id, dirpath=None, isMirror=False):
     if remname:
         if not remname.startswith("|"):
             remname = f"|{remname}"
-        remname = remname.replace("\s", " ")
+        remname = remname.replace(r"\s", " ")
         slit = remname.split("|")
         __newFileName = ospath.splitext(file_)[0]
         for rep in range(1, len(slit)):
@@ -436,13 +437,13 @@ async def format_filename(file_, user_id, dirpath=None, isMirror=False):
 
     nfile_ = file_
     if prefix:
-        nfile_ = prefix.replace("\s", " ") + file_
-        prefix = re_sub(r"<.*?>", "", prefix).replace("\s", " ")
+        nfile_ = prefix.replace(r"\s", " ") + file_
+        prefix = re_sub(r"<.*?>", "", prefix).replace(r"\s", " ")
         if not file_.startswith(prefix):
             file_ = f"{prefix}{file_}"
 
     if suffix and not isMirror:
-        suffix = suffix.replace("\s", " ")
+        suffix = suffix.replace(r"\s", " ")
         sufLen = len(suffix)
         fileDict = file_.split(".")
         _extIn = 1 + len(fileDict[-1])
@@ -454,7 +455,7 @@ async def format_filename(file_, user_id, dirpath=None, isMirror=False):
             )
         file_ = _newExtFileName
     elif suffix:
-        suffix = suffix.replace("\s", " ")
+        suffix = suffix.replace(r"\s", " ")
         file_ = (
             f"{ospath.splitext(file_)[0]}{suffix}{ospath.splitext(file_)[1]}"
             if "." in file_
@@ -472,10 +473,10 @@ async def format_filename(file_, user_id, dirpath=None, isMirror=False):
             return f"{{{match.group(1).lower()}}}"
 
         lcaption = (
-            lcaption.replace("\|", "%%")
-            .replace("\{", "&%&")
-            .replace("\}", "$%$")
-            .replace("\s", " ")
+            lcaption.replace(r"\|", "%%")
+            .replace(r"\{", "&%&")
+            .replace(r"\}", "$%$")
+            .replace(r"\s", " ")
         )
         slit = lcaption.split("|")
         slit[0] = re_sub(r"\{([^}]+)\}", lowerVars, slit[0])

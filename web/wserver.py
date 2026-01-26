@@ -677,7 +677,7 @@ def re_verfiy(paused, resumed, client, hash_id):
         LOGGER.info("Reverification Failed! Correcting stuff...")
         client.auth_log_out()
         sleep(1)
-        client = qbClient(host="localhost", port="8090")
+        client = qbClient(host="localhost", port=8090)
         try:
             client.torrents_file_priority(
                 torrent_hash=hash_id, file_ids=paused, priority=0
@@ -749,16 +749,20 @@ def set_priority(id_):
         pause = pause.strip("|")
         resume = resume.strip("|")
 
-        client = qbClient(host="localhost", port="8090")
+        client = qbClient(host="localhost", port=8090)
 
         try:
-            client.torrents_file_priority(torrent_hash=id_, file_ids=pause, priority=0)
+            client.torrents_file_priority(
+                torrent_hash=id_, file_ids=pause.split("|"), priority=0
+            )
         except NotFound404Error as e:
             raise NotFound404Error from e
         except Exception as e:
             LOGGER.error(f"{e} Errored in paused")
         try:
-            client.torrents_file_priority(torrent_hash=id_, file_ids=resume, priority=1)
+            client.torrents_file_priority(
+                torrent_hash=id_, file_ids=resume.split("|"), priority=1
+            )
         except NotFound404Error as e:
             raise NotFound404Error from e
         except Exception as e:
